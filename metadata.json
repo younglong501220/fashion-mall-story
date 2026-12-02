@@ -1,0 +1,6 @@
+{
+  "name": "時尚購物中心物語",
+  "description": "3D立體像素百貨模擬經營遊戲：建造潮流專櫃、觸發相性連鎖、擴建二樓玻璃層與雙向手扶梯，迎接VIP時尚雜誌主編視察。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

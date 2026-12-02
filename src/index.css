@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Plus Jakarta Sans", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  background: linear-gradient(135deg, #bfe3ff 0%, #e8f5ff 100%);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.float-msg {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-weight: 900;
+  white-space: nowrap;
+  text-shadow:
+    -1.5px -1.5px 0 #133c73,
+     1.5px -1.5px 0 #133c73,
+    -1.5px  1.5px 0 #133c73,
+     1.5px  1.5px 0 #133c73,
+     0 3px 0 rgba(0, 0, 0, 0.25);
+  animation: floatUpFade 1.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+.float-combo {
+  font-size: 15px;
+  color: #ffe047;
+  background: rgba(19, 60, 115, 0.92);
+  border: 2px solid #ffe047;
+  border-radius: 10px;
+  padding: 3px 10px;
+  box-shadow: 0 3px 0 #0b2244;
+  animation: floatComboAnim 2.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.float-emoji {
+  font-size: 17px;
+  background: #ffffff;
+  border: 2px solid #133c73;
+  border-radius: 10px;
+  padding: 1px 7px;
+  color: #133c73;
+  text-shadow: none;
+  box-shadow: 0 2px 0 #133c73;
+  animation: floatEmojiAnim 1.2s ease-out forwards;
+}
+
+@keyframes floatUpFade {
+  0% { opacity: 0; transform: translate(-50%, -60%) scale(0.75); }
+  20% { opacity: 1; transform: translate(-50%, -110%) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -220%) scale(1); }
+}
+
+@keyframes floatComboAnim {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  15% { opacity: 1; transform: translate(-50%, -120%) scale(1.12); }
+  80% { opacity: 1; transform: translate(-50%, -180%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -230%) scale(0.95); }
+}
+
+@keyframes floatEmojiAnim {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  25% { opacity: 1; transform: translate(-50%, -115%) scale(1.08); }
+  100% { opacity: 0; transform: translate(-50%, -175%) scale(0.95); }
+}
+
+@keyframes slideDownToast {
+  from { opacity: 0; transform: translateY(-10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.toast-enter {
+  animation: slideDownToast 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Custom slim horizontal scrollbar for dock on narrow viewports */
+.dock-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+.dock-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 999px;
+}
+.dock-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 999px;
+}
