@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, RotateCcw, Volume2, VolumeX, Wrench } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, RefreshCw, RotateCcw, Volume2, VolumeX, Wrench } from 'lucide-react';
 import { GuideModal } from './components/GuideModal';
 import { MaintenanceModal } from './components/MaintenanceModal';
 import {
@@ -12,6 +12,11 @@ import {
   type ToolType,
 } from './game/constants';
 import { MallEngine } from './game/MallEngine';
+import { readSave, writeSave, clearSave, startAutoSave, showSaveToast } from './saveGame';
+
+// 本機存檔：所有專櫃位置、資金、星級、維護方案與年月週
+const SAVE_KEY = 'fashion-mall-story-save-v1';
+let savingDisabled = false;
 
 const INITIAL_HUD: HUDState = {
   money: 2500,
@@ -102,6 +107,10 @@ export default function App() {
       onContextLostChange: (lost) => setContextLost(lost),
     });
     engineRef.current = engine;
+    if (engine.applySaveData(readSave(SAVE_KEY))) showSaveToast('已讀取上次的百貨公司進度');
+    const stopAutoSave = startAutoSave(() => {
+      if (!savingDisabled) writeSave(SAVE_KEY, engine.toSaveData());
+    });
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'h' || e.key === 'H') {
@@ -114,6 +123,7 @@ export default function App() {
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      stopAutoSave();
       window.removeEventListener('keydown', handleKeyDown);
       engine.dispose();
       engineRef.current = null;
@@ -267,6 +277,21 @@ export default function App() {
             className="flex cursor-pointer items-center justify-center rounded-lg border-2 border-[#133c73] bg-gradient-to-b from-[#e0f2fe] to-[#bae6fd] p-1.5 text-[#133c73] shadow-[0_2px_0_#133c73] transition-transform active:translate-y-0.5 active:shadow-none"
           >
             <RotateCcw className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (!window.confirm('確定要重新開始嗎？所有專櫃與資金都會清除。')) return;
+              savingDisabled = true;
+              clearSave(SAVE_KEY);
+              window.location.reload();
+            }}
+            title="重新開始（清除存檔）"
+            aria-label="重新開始（清除存檔）"
+            className="flex cursor-pointer items-center justify-center rounded-lg border-2 border-[#133c73] bg-gradient-to-b from-[#e0f2fe] to-[#bae6fd] p-1.5 text-[#133c73] shadow-[0_2px_0_#133c73] transition-transform active:translate-y-0.5 active:shadow-none"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
           </button>
 
           <button

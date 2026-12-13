@@ -592,6 +592,59 @@ export class MallEngine {
     return triggered;
   }
 
+  // ==================== 存檔 ====================
+  public toSaveData() {
+    return {
+      v: 1 as const,
+      shops: this.shops.map((sh) => [sh.type, sh.floor, sh.gx, sh.gz] as [ShopType, number, number, number]),
+      money: this.money,
+      maxMoneyReached: this.maxMoneyReached,
+      starLevel: this.starLevel,
+      escalatorUnlocked: this.escalatorUnlocked,
+      maintenanceTier: this.maintenanceTier,
+      monthlyRevenue: this.monthlyRevenue,
+      lastMonthRevenue: this.lastMonthRevenue,
+      lastMonthUpkeep: this.lastMonthUpkeep,
+      year: this.year,
+      month: this.month,
+      week: this.week,
+    };
+  }
+
+  /** 讀取存檔：依序重新擺放專櫃（手扶梯先蓋，好開放二樓），再還原資金與日期 */
+  public applySaveData(d: ReturnType<MallEngine['toSaveData']> | null): boolean {
+    if (!d || d.v !== 1 || !Array.isArray(d.shops)) return false;
+    const realToast = this.callbacks.onToast;
+    const realSound = this.soundEnabled;
+    this.callbacks = { ...this.callbacks, onToast: () => {} };
+    this.soundEnabled = false;
+    try {
+      this.money = Number.MAX_SAFE_INTEGER;
+      this.escalatorUnlocked = true;
+      const ordered = [...d.shops].sort((a, b) => (a[0] === 'escalator' ? -1 : 0) - (b[0] === 'escalator' ? -1 : 0) || a[1] - b[1]);
+      ordered.forEach(([type, floor, gx, gz]) => {
+        try { this.placeShop(type, floor, gx, gz); } catch { /* 單一專櫃失敗不影響其他 */ }
+      });
+    } finally {
+      this.callbacks = { ...this.callbacks, onToast: realToast };
+      this.soundEnabled = realSound;
+    }
+    this.money = d.money;
+    this.maxMoneyReached = d.maxMoneyReached;
+    this.starLevel = d.starLevel;
+    this.escalatorUnlocked = d.escalatorUnlocked;
+    this.maintenanceTier = d.maintenanceTier;
+    this.monthlyRevenue = d.monthlyRevenue;
+    this.lastMonthRevenue = d.lastMonthRevenue;
+    this.lastMonthUpkeep = d.lastMonthUpkeep;
+    this.year = d.year;
+    this.month = d.month;
+    this.week = d.week;
+    this.recalculateAllStats();
+    this.emitHUD();
+    return true;
+  }
+
   private placeShop(tool: ShopType, floor: number, gx: number, gz: number): void {
     const cfg = SHOPS_CONFIG[tool];
     if (!cfg) return;
